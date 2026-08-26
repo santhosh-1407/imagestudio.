@@ -1,0 +1,2848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Image Processing Operator Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #0b1120;
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+
+        button,
+        select,
+        input {
+            font-family: inherit;
+        }
+
+        /* =========================
+           APP LAYOUT
+        ========================= */
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            width: 250px;
+            background: #111827;
+            border-right: 1px solid #243047;
+            padding: 25px 18px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #06b6d4, #2563eb);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.25);
+        }
+
+        .brand h2 {
+            font-size: 17px;
+            line-height: 1.2;
+        }
+
+        .brand span {
+            color: #06b6d4;
+        }
+
+        .brand small {
+            color: #64748b;
+            font-size: 10px;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .nav-title {
+            color: #64748b;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            font-weight: bold;
+            margin: 20px 12px 10px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin: 5px 0;
+            border-radius: 10px;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(6, 182, 212, 0.10);
+            color: #22d3ee;
+        }
+
+        .nav-item.active {
+            border-left: 3px solid #06b6d4;
+        }
+
+        .sidebar-bottom {
+            position: absolute;
+            bottom: 25px;
+            left: 18px;
+            right: 18px;
+            padding: 14px;
+            border-radius: 12px;
+            background: #0b1120;
+            border: 1px solid #243047;
+        }
+
+        .sidebar-bottom p {
+            color: #64748b;
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+
+        .tech {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .tech span {
+            font-size: 9px;
+            color: #67e8f9;
+            background: rgba(6, 182, 212, 0.08);
+            padding: 4px 7px;
+            border-radius: 5px;
+        }
+
+        /* =========================
+           MAIN
+        ========================= */
+
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 28px;
+        }
+
+        /* =========================
+           HEADER
+        ========================= */
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            gap: 20px;
+        }
+
+        .topbar h1 {
+            font-size: 28px;
+            margin-bottom: 7px;
+        }
+
+        .topbar p {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 20px;
+            background: rgba(34, 197, 94, 0.08);
+            border: 1px solid rgba(34, 197, 94, 0.18);
+            color: #4ade80;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #22c55e;
+        }
+
+        /* =========================
+           CARDS
+        ========================= */
+
+        .card {
+            background: #111827;
+            border: 1px solid #243047;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .card-subtitle {
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 18px;
+        }
+
+        /* =========================
+           UPLOAD
+        ========================= */
+
+        .upload-area {
+            border: 1.5px dashed #334155;
+            border-radius: 14px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #0d1525;
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: #06b6d4;
+            background: rgba(6, 182, 212, 0.05);
+        }
+
+        .upload-icon {
+            width: 52px;
+            height: 52px;
+            margin: auto auto 12px;
+            border-radius: 14px;
+            background: rgba(6, 182, 212, 0.1);
+            color: #22d3ee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .upload-area h3 {
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+
+        .upload-area p {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .browse {
+            color: #22d3ee;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-info {
+            display: none;
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #0b1120;
+            border: 1px solid #243047;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        /* =========================
+           OPERATOR GRID
+        ========================= */
+
+        .operator-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .operator {
+            padding: 14px;
+            border: 1px solid #26344d;
+            border-radius: 12px;
+            background: #0d1525;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .operator:hover {
+            border-color: #0891b2;
+            transform: translateY(-1px);
+        }
+
+        .operator.selected {
+            border-color: #06b6d4;
+            background: rgba(6, 182, 212, 0.08);
+            box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.15);
+        }
+
+        .operator-icon {
+            font-size: 20px;
+            margin-bottom: 9px;
+        }
+
+        .operator h4 {
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .operator p {
+            color: #64748b;
+            font-size: 10px;
+            line-height: 1.4;
+        }
+
+        /* =========================
+           BUTTONS
+        ========================= */
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 9px;
+            padding: 11px 17px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #06b6d4, #2563eb);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 7px 20px rgba(6, 182, 212, 0.2);
+        }
+
+        .btn-secondary {
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+        }
+
+        .btn-secondary:hover {
+            border-color: #06b6d4;
+            color: #22d3ee;
+        }
+
+        /* =========================
+           IMAGE COMPARISON
+        ========================= */
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .image-card {
+            background: #0d1525;
+            border: 1px solid #26344d;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .image-header {
+            padding: 13px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #26344d;
+        }
+
+        .image-header h3 {
+            font-size: 12px;
+        }
+
+        .image-tag {
+            font-size: 9px;
+            padding: 4px 7px;
+            border-radius: 5px;
+            background: rgba(6, 182, 212, 0.1);
+            color: #22d3ee;
+        }
+
+        .image-display {
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                linear-gradient(45deg, #0a1020 25%, transparent 25%),
+                linear-gradient(-45deg, #0a1020 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #0a1020 75%),
+                linear-gradient(-45deg, transparent 75%, #0a1020 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+        }
+
+        .image-display img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: none;
+        }
+
+        .empty-image {
+            color: #475569;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .empty-image div {
+            font-size: 35px;
+            margin-bottom: 8px;
+        }
+
+        .processing-info {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .info-pill {
+            padding: 8px 12px;
+            background: #0d1525;
+            border: 1px solid #26344d;
+            border-radius: 8px;
+            font-size: 10px;
+            color: #94a3b8;
+        }
+
+        .info-pill strong {
+            color: #e2e8f0;
+        }
+
+        /* =========================
+           MATRIX
+        ========================= */
+
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .matrix-card {
+            background: #0d1525;
+            border: 1px solid #26344d;
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .matrix-card h3 {
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .matrix {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+
+        .matrix-cell {
+            background: #111827;
+            border: 1px solid #26344d;
+            padding: 11px 4px;
+            text-align: center;
+            border-radius: 6px;
+            color: #67e8f9;
+            font-family: Consolas, monospace;
+            font-size: 11px;
+        }
+
+        .result-box {
+            background: #111827;
+            border: 1px solid #26344d;
+            border-radius: 10px;
+            padding: 13px;
+            min-height: 145px;
+        }
+
+        .result-box h4 {
+            font-size: 11px;
+            margin-bottom: 9px;
+            color: #22d3ee;
+        }
+
+        .result-box p {
+            color: #94a3b8;
+            font-size: 10px;
+            line-height: 1.7;
+        }
+
+        .result-number {
+            font-size: 22px;
+            color: #f8fafc;
+            font-family: Consolas, monospace;
+            margin: 8px 0;
+        }
+
+        /* =========================
+           ABOUT
+        ========================= */
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+        }
+
+        .about-text {
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .technology-list {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .technology-list span {
+            background: #0d1525;
+            border: 1px solid #26344d;
+            padding: 7px 9px;
+            border-radius: 7px;
+            font-size: 10px;
+            color: #67e8f9;
+        }
+
+        /* =========================
+           TOAST
+        ========================= */
+
+        .toast {
+            position: fixed;
+            right: 25px;
+            bottom: 25px;
+            background: #111827;
+            border: 1px solid #06b6d4;
+            padding: 13px 18px;
+            border-radius: 10px;
+            color: white;
+            font-size: 12px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: 0.3s;
+            z-index: 999;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 1100px) {
+            .operator-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .matrix-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 70px;
+                padding: 20px 10px;
+            }
+
+            .brand-text,
+            .nav-title,
+            .nav-item span,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .brand {
+                justify-content: center;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 12px 5px;
+            }
+
+            .main {
+                margin-left: 70px;
+                width: calc(100% - 70px);
+                padding: 18px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .image-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .main {
+                padding: 12px;
+            }
+
+            .topbar h1 {
+                font-size: 21px;
+            }
+
+            .operator-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .upload-area {
+                padding: 24px 12px;
+            }
+
+            .image-display {
+                height: 240px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- =========================
+         SIDEBAR
+    ========================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                ◈
+            </div>
+
+            <div class="brand-text">
+                <h2>Image<span>Lab</span></h2>
+                <small>PROCESSING STUDIO</small>
+            </div>
+
+        </div>
+
+        <div class="nav-title">
+            WORKSPACE
+        </div>
+
+        <div class="nav-item active">
+            <span>▦</span>
+            <span>Dashboard</span>
+        </div>
+
+        <div class="nav-item" onclick="scrollToSection('uploadSection')">
+            <span>↑</span>
+            <span>Upload Image</span>
+        </div>
+
+        <div class="nav-item" onclick="scrollToSection('operatorSection')">
+            <span>⚙</span>
+            <span>Operators</span>
+        </div>
+
+        <div class="nav-item" onclick="scrollToSection('matrixSection')">
+            <span>▤</span>
+            <span>Matrix Analysis</span>
+        </div>
+
+        <div class="nav-item" onclick="scrollToSection('resultSection')">
+            <span>◉</span>
+            <span>Results</span>
+        </div>
+
+        <div class="nav-title">
+            INFORMATION
+        </div>
+
+        <div class="nav-item" onclick="scrollToSection('aboutSection')">
+            <span>ⓘ</span>
+            <span>About Project</span>
+        </div>
+
+        <div class="sidebar-bottom">
+
+            <p>TECHNOLOGIES</p>
+
+            <div class="tech">
+                <span>HTML</span>
+                <span>CSS</span>
+                <span>JS</span>
+                <span>Canvas</span>
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =========================
+         MAIN
+    ========================== -->
+
+    <main class="main">
+
+        <!-- HEADER -->
+
+        <header class="topbar">
+
+            <div>
+                <h1>Image Processing Operator Dashboard</h1>
+
+                <p>
+                    Analyze, process & visualize images using digital image processing operators.
+                </p>
+            </div>
+
+            <div class="status">
+                <div class="status-dot"></div>
+                SYSTEM READY
+            </div>
+
+        </header>
+
+
+        <!-- =========================
+             UPLOAD
+        ========================== -->
+
+        <section class="card" id="uploadSection">
+
+            <div class="card-title">
+                Upload Image
+            </div>
+
+            <div class="card-subtitle">
+                Upload a JPG, JPEG, PNG or BMP image to begin processing.
+            </div>
+
+            <div
+                class="upload-area"
+                id="uploadArea"
+                onclick="document.getElementById('fileInput').click()"
+            >
+
+                <div class="upload-icon">
+                    ↑
+                </div>
+
+                <h3>
+                    DROP IMAGE HERE
+                </h3>
+
+                <p>
+                    or
+                    <span class="browse">
+                        Browse Files
+                    </span>
+                </p>
+
+                <input
+                    type="file"
+                    id="fileInput"
+                    accept="image/*"
+                >
+
+            </div>
+
+            <div
+                class="file-info"
+                id="fileInfo"
+            ></div>
+
+        </section>
+
+
+        <!-- =========================
+             OPERATOR
+        ========================== -->
+
+        <section class="card" id="operatorSection">
+
+            <div class="card-title">
+                Select Processing Operator
+            </div>
+
+            <div class="card-subtitle">
+                Choose an operator to process your uploaded image.
+            </div>
+
+
+            <div class="operator-grid">
+
+                <div
+                    class="operator selected"
+                    data-operator="Mean Filter"
+                    onclick="selectOperator(this)"
+                >
+                    <div class="operator-icon">◫</div>
+
+                    <h4>Mean Filter</h4>
+
+                    <p>
+                        Smooths the image by averaging neighboring pixels.
+                    </p>
+                </div>
+
+
+                <div
+                    class="operator"
+                    data-operator="Gaussian Blur"
+                    onclick="selectOperator(this)"
+                >
+                    <div class="operator-icon">◌</div>
+
+                    <h4>Gaussian Blur</h4>
+
+                    <p>
+                        Reduces noise and creates smooth transitions.
+                    </p>
+                </div>
+
+
+                <div
+                    class="operator"
+                    data-operator="Sobel"
+                    onclick="selectOperator(this)"
+                >
+                    <div class="operator-icon">⌁</div>
+
+                    <h4>Sobel</h4>
+
+                    <p>
+                        Detects horizontal and vertical image edges.
+                    </p>
+                </div>
+
+
+                <div
+                    class="operator"
+                    data-operator="Prewitt"
+                    onclick="selectOperator(this)"
+                >
+                    <div class="operator-icon">⌗</div>
+
+                    <h4>Prewitt</h4>
+
+                    <p>
+                        Detects edges using gradient calculations.
+                    </p>
+                </div>
+
+
+                <div
+                    class="operator"
+                    data-operator="Laplacian"
+                    onclick="selectOperator(this)"
+                >
+                    <div class="operator-icon">◇</div>
+
+                    <h4>Laplacian</h4>
+
+                    <p>
+                        Detects rapid intensity changes and edges.
+                    </p>
+                </div>
+
+
+                <div
+                    class="operator"
+                    data-operator="Canny"
+                    onclick="selectOperator(this)"
+                >
+                    <div class="operator-icon">⌁</div>
+
+                    <h4>Canny</h4>
+
+                    <p>
+                        Performs multi-stage edge detection.
+                    </p>
+                </div>
+
+
+                <div
+                    class="operator"
+                    data-operator="Sharpening"
+                    onclick="selectOperator(this)"
+                >
+                    <div class="operator-icon">✦</div>
+
+                    <h4>Sharpening</h4>
+
+                    <p>
+                        Enhances image details and edges.
+                    </p>
+                </div>
+
+
+                <div
+                    class="operator"
+                    data-operator="Thresholding"
+                    onclick="selectOperator(this)"
+                >
+                    <div class="operator-icon">◐</div>
+
+                    <h4>Thresholding</h4>
+
+                    <p>
+                        Converts a grayscale image into binary form.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="button-row">
+
+                <button
+                    class="btn btn-primary"
+                    onclick="applyOperator()"
+                >
+                    ⚙ APPLY OPERATOR
+                </button>
+
+                <button
+                    class="btn btn-secondary"
+                    onclick="resetDashboard()"
+                >
+                    ↻ RESET
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             IMAGE COMPARISON
+        ========================== -->
+
+        <section class="card" id="resultSection">
+
+            <div class="card-title">
+                Image Comparison
+            </div>
+
+            <div class="card-subtitle">
+                Compare the original image with the processed output.
+            </div>
+
+
+            <div class="image-grid">
+
+                <!-- ORIGINAL -->
+
+                <div class="image-card">
+
+                    <div class="image-header">
+
+                        <h3>
+                            ORIGINAL IMAGE
+                        </h3>
+
+                        <span class="image-tag">
+                            INPUT
+                        </span>
+
+                    </div>
+
+
+                    <div class="image-display">
+
+                        <div
+                            class="empty-image"
+                            id="originalEmpty"
+                        >
+                            <div>▧</div>
+                            Upload an image
+                        </div>
+
+                        <img
+                            id="originalImage"
+                            alt="Original image"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- PROCESSED -->
+
+                <div class="image-card">
+
+                    <div class="image-header">
+
+                        <h3>
+                            PROCESSED IMAGE
+                        </h3>
+
+                        <span class="image-tag">
+                            OUTPUT
+                        </span>
+
+                    </div>
+
+
+                    <div class="image-display">
+
+                        <div
+                            class="empty-image"
+                            id="processedEmpty"
+                        >
+                            <div>◉</div>
+                            Processed result
+                        </div>
+
+                        <img
+                            id="processedImage"
+                            alt="Processed image"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="processing-info">
+
+                <div class="info-pill">
+                    Operator:
+                    <strong id="operatorInfo">
+                        Mean Filter
+                    </strong>
+                </div>
+
+                <div class="info-pill">
+                    Status:
+                    <strong id="processingStatus">
+                        Waiting
+                    </strong>
+                </div>
+
+                <div class="info-pill">
+                    Image:
+                    <strong id="imageDimensions">
+                        -
+                    </strong>
+                </div>
+
+            </div>
+
+
+            <div class="button-row" style="margin-top:15px;">
+
+                <button
+                    class="btn btn-primary"
+                    onclick="downloadResult()"
+                >
+                    ↓ DOWNLOAD RESULT
+                </button>
+
+                <button
+                    class="btn btn-secondary"
+                    onclick="resetDashboard()"
+                >
+                    PROCESS ANOTHER IMAGE
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             MATRIX ANALYSIS
+        ========================== -->
+
+        <section class="card" id="matrixSection">
+
+            <div class="card-title">
+                Matrix Analysis
+            </div>
+
+            <div class="card-subtitle">
+                Visualize how the selected operator processes individual pixels.
+            </div>
+
+
+            <div class="matrix-grid">
+
+                <!-- KERNEL -->
+
+                <div class="matrix-card">
+
+                    <h3>
+                        KERNEL MATRIX
+                    </h3>
+
+                    <div
+                        class="matrix"
+                        id="kernelMatrix"
+                    ></div>
+
+                </div>
+
+
+                <!-- PIXEL -->
+
+                <div class="matrix-card">
+
+                    <h3>
+                        PIXEL MATRIX
+                    </h3>
+
+                    <div
+                        class="matrix"
+                        id="pixelMatrix"
+                    ></div>
+
+                </div>
+
+
+                <!-- RESULT -->
+
+                <div class="matrix-card">
+
+                    <h3>
+                        MATRIX RESULT
+                    </h3>
+
+                    <div class="result-box">
+
+                        <h4>
+                            PIXEL × KERNEL CALCULATION
+                        </h4>
+
+                        <div
+                            class="result-number"
+                            id="resultNumber"
+                        >
+                            0.00
+                        </div>
+
+                        <p id="resultDescription">
+                            Upload an image and apply an operator to see the calculation.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             OPERATOR DETAILS
+        ========================== -->
+
+        <section class="card">
+
+            <div class="card-title">
+                Operator Information
+            </div>
+
+            <div class="card-subtitle">
+                Technical information about the selected image-processing operator.
+            </div>
+
+            <div
+                class="result-box"
+                style="min-height:auto;"
+            >
+
+                <h4 id="operatorTitle">
+                    Mean Filter
+                </h4>
+
+                <p id="operatorDescription">
+                    The Mean Filter smooths an image by replacing each pixel with
+                    the average value of its neighboring pixels.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             ABOUT
+        ========================== -->
+
+        <section class="card" id="aboutSection">
+
+            <div class="card-title">
+                About Project
+            </div>
+
+            <div class="card-subtitle">
+                Image Processing Operator Dashboard
+            </div>
+
+            <div class="about-grid">
+
+                <div>
+
+                    <p class="about-text">
+
+                        This application demonstrates fundamental digital image
+                        processing techniques using image-processing operators.
+                        It provides a visual comparison between the original and
+                        processed image and displays the kernel matrix, pixel matrix,
+                        and mathematical result used during processing.
+
+                    </p>
+
+                    <div class="technology-list">
+                        <span>HTML</span>
+                        <span>CSS</span>
+                        <span>JavaScript</span>
+                        <span>Canvas API</span>
+                    </div>
+
+                </div>
+
+
+                <div class="result-box">
+
+                    <h4>
+                        PROJECT FEATURES
+                    </h4>
+
+                    <p>
+                        ✓ Image Upload<br>
+                        ✓ Image Processing<br>
+                        ✓ Edge Detection<br>
+                        ✓ Matrix Visualization<br>
+                        ✓ Result Download<br>
+                        ✓ Responsive Dashboard
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <footer style="
+            text-align:center;
+            color:#475569;
+            font-size:10px;
+            padding:20px;
+        ">
+            IMAGE PROCESSING OPERATOR DASHBOARD • DIGITAL IMAGE PROCESSING
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- TOAST -->
+
+<div
+    class="toast"
+    id="toast"
+>
+    Processing completed successfully
+</div>
+
+
+<script>
+
+    /* =====================================================
+       VARIABLES
+    ===================================================== */
+
+    let originalImage = null;
+    let processedImage = null;
+
+    let selectedOperator = "Mean Filter";
+
+    let imageCanvas = document.createElement("canvas");
+    let processedCanvas = document.createElement("canvas");
+
+
+    /* =====================================================
+       OPERATOR DATA
+    ===================================================== */
+
+    const operators = {
+
+        "Mean Filter": {
+
+            kernel: [
+                [1/9, 1/9, 1/9],
+                [1/9, 1/9, 1/9],
+                [1/9, 1/9, 1/9]
+            ],
+
+            description:
+                "The Mean Filter smooths the image by averaging neighboring pixels. It is commonly used for basic noise reduction."
+
+        },
+
+        "Gaussian Blur": {
+
+            kernel: [
+                [1/16, 2/16, 1/16],
+                [2/16, 4/16, 2/16],
+                [1/16, 2/16, 1/16]
+            ],
+
+            description:
+                "Gaussian Blur reduces noise and smooths image details using a weighted Gaussian kernel."
+
+        },
+
+        "Sobel": {
+
+            kernel: [
+                [-1, 0, 1],
+                [-2, 0, 2],
+                [-1, 0, 1]
+            ],
+
+            description:
+                "The Sobel Operator detects image edges by calculating intensity gradients in horizontal and vertical directions."
+
+        },
+
+        "Prewitt": {
+
+            kernel: [
+                [-1, 0, 1],
+                [-1, 0, 1],
+                [-1, 0, 1]
+            ],
+
+            description:
+                "The Prewitt Operator detects edges using horizontal and vertical gradient kernels."
+
+        },
+
+        "Laplacian": {
+
+            kernel: [
+                [0, 1, 0],
+                [1, -4, 1],
+                [0, 1, 0]
+            ],
+
+            description:
+                "The Laplacian Operator detects rapid intensity changes and is useful for identifying sharp edges."
+
+        },
+
+        "Canny": {
+
+            kernel: [
+                [1/16, 2/16, 1/16],
+                [2/16, 4/16, 2/16],
+                [1/16, 2/16, 1/16]
+            ],
+
+            description:
+                "Canny Edge Detection uses Gaussian smoothing, gradient calculation, non-maximum suppression, double thresholding and edge tracking."
+
+        },
+
+        "Sharpening": {
+
+            kernel: [
+                [0, -1, 0],
+                [-1, 5, -1],
+                [0, -1, 0]
+            ],
+
+            description:
+                "Sharpening enhances image details and edges by emphasizing the center pixel relative to its neighbors."
+
+        },
+
+        "Thresholding": {
+
+            kernel: [
+                [0, 0, 0],
+                [0, 1, 0],
+                [0, 0, 0]
+            ],
+
+            description:
+                "Thresholding converts grayscale pixels into binary values based on a selected threshold."
+
+        }
+
+    };
+
+
+    /* =====================================================
+       SELECT OPERATOR
+    ===================================================== */
+
+    function selectOperator(element) {
+
+        document
+            .querySelectorAll(".operator")
+            .forEach(item => {
+                item.classList.remove("selected");
+            });
+
+        element.classList.add("selected");
+
+        selectedOperator =
+            element.getAttribute("data-operator");
+
+        document.getElementById("operatorInfo").textContent =
+            selectedOperator;
+
+        updateOperatorInformation();
+
+        updateKernelPreview();
+
+    }
+
+
+    /* =====================================================
+       UPDATE OPERATOR INFORMATION
+    ===================================================== */
+
+    function updateOperatorInformation() {
+
+        const data =
+            operators[selectedOperator];
+
+        document.getElementById("operatorTitle").textContent =
+            selectedOperator;
+
+        document.getElementById("operatorDescription").textContent =
+            data.description;
+
+    }
+
+
+    /* =====================================================
+       FILE INPUT
+    ===================================================== */
+
+    const fileInput =
+        document.getElementById("fileInput");
+
+    fileInput.addEventListener(
+        "change",
+        function(event) {
+
+            const file =
+                event.target.files[0];
+
+            if (file) {
+                loadImage(file);
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       LOAD IMAGE
+    ===================================================== */
+
+    function loadImage(file) {
+
+        if (!file.type.startsWith("image/")) {
+
+            showToast(
+                "Please select an image file."
+            );
+
+            return;
+        }
+
+        const reader =
+            new FileReader();
+
+        reader.onload = function(event) {
+
+            originalImage =
+                new Image();
+
+            originalImage.onload =
+                function() {
+
+                    imageCanvas.width =
+                        originalImage.width;
+
+                    imageCanvas.height =
+                        originalImage.height;
+
+                    const ctx =
+                        imageCanvas.getContext("2d");
+
+                    ctx.drawImage(
+                        originalImage,
+                        0,
+                        0
+                    );
+
+                    document.getElementById(
+                        "originalImage"
+                    ).src =
+                        event.target.result;
+
+                    document.getElementById(
+                        "originalImage"
+                    ).style.display =
+                        "block";
+
+                    document.getElementById(
+                        "originalEmpty"
+                    ).style.display =
+                        "none";
+
+                    document.getElementById(
+                        "fileInfo"
+                    ).style.display =
+                        "block";
+
+                    document.getElementById(
+                        "fileInfo"
+                    ).innerHTML =
+                        "📄 <strong>" +
+                        file.name +
+                        "</strong> &nbsp; | &nbsp; " +
+                        originalImage.width +
+                        " × " +
+                        originalImage.height +
+                        " px";
+
+                    document.getElementById(
+                        "imageDimensions"
+                    ).textContent =
+                        originalImage.width +
+                        " × " +
+                        originalImage.height;
+
+                    document.getElementById(
+                        "processingStatus"
+                    ).textContent =
+                        "Image Ready";
+
+                    updatePixelMatrix();
+
+                    showToast(
+                        "Image uploaded successfully"
+                    );
+
+                };
+
+            originalImage.src =
+                event.target.result;
+
+        };
+
+        reader.readAsDataURL(file);
+
+    }
+
+
+    /* =====================================================
+       DRAG AND DROP
+    ===================================================== */
+
+    const uploadArea =
+        document.getElementById("uploadArea");
+
+    uploadArea.addEventListener(
+        "dragover",
+        function(event) {
+
+            event.preventDefault();
+
+            uploadArea.classList.add(
+                "dragover"
+            );
+
+        }
+    );
+
+    uploadArea.addEventListener(
+        "dragleave",
+        function() {
+
+            uploadArea.classList.remove(
+                "dragover"
+            );
+
+        }
+    );
+
+    uploadArea.addEventListener(
+        "drop",
+        function(event) {
+
+            event.preventDefault();
+
+            uploadArea.classList.remove(
+                "dragover"
+            );
+
+            const file =
+                event.dataTransfer.files[0];
+
+            if (file) {
+                loadImage(file);
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       GET CENTER PIXEL MATRIX
+    ===================================================== */
+
+    function getPixelMatrix() {
+
+        if (!originalImage) {
+
+            return [
+                [120, 125, 130],
+                [118, 122, 128],
+                [115, 121, 126]
+            ];
+
+        }
+
+        const canvas =
+            imageCanvas;
+
+        const ctx =
+            canvas.getContext("2d");
+
+        const width =
+            canvas.width;
+
+        const height =
+            canvas.height;
+
+        const centerX =
+            Math.floor(width / 2);
+
+        const centerY =
+            Math.floor(height / 2);
+
+        const startX =
+            Math.max(0, centerX - 1);
+
+        const startY =
+            Math.max(0, centerY - 1);
+
+        const data =
+            ctx.getImageData(
+                startX,
+                startY,
+                3,
+                3
+            ).data;
+
+        const matrix = [];
+
+        for (let y = 0; y < 3; y++) {
+
+            const row = [];
+
+            for (let x = 0; x < 3; x++) {
+
+                const index =
+                    (y * 3 + x) * 4;
+
+                const r =
+                    data[index];
+
+                const g =
+                    data[index + 1];
+
+                const b =
+                    data[index + 2];
+
+                const gray =
+                    Math.round(
+                        0.299 * r +
+                        0.587 * g +
+                        0.114 * b
+                    );
+
+                row.push(gray);
+
+            }
+
+            matrix.push(row);
+
+        }
+
+        return matrix;
+
+    }
+
+
+    /* =====================================================
+       DISPLAY MATRIX
+    ===================================================== */
+
+    function renderMatrix(
+        containerId,
+        matrix,
+        decimals = 2
+    ) {
+
+        const container =
+            document.getElementById(
+                containerId
+            );
+
+        container.innerHTML = "";
+
+        matrix.forEach(row => {
+
+            row.forEach(value => {
+
+                const cell =
+                    document.createElement(
+                        "div"
+                    );
+
+                cell.className =
+                    "matrix-cell";
+
+                cell.textContent =
+                    Number(value).toFixed(
+                        decimals
+                    );
+
+                container.appendChild(cell);
+
+            });
+
+        });
+
+    }
+
+
+    /* =====================================================
+       UPDATE KERNEL
+    ===================================================== */
+
+    function updateKernelPreview() {
+
+        const kernel =
+            operators[
+                selectedOperator
+            ].kernel;
+
+        renderMatrix(
+            "kernelMatrix",
+            kernel,
+            2
+        );
+
+    }
+
+
+    /* =====================================================
+       UPDATE PIXEL MATRIX
+    ===================================================== */
+
+    function updatePixelMatrix() {
+
+        const pixels =
+            getPixelMatrix();
+
+        renderMatrix(
+            "pixelMatrix",
+            pixels,
+            0
+        );
+
+    }
+
+
+    /* =====================================================
+       CALCULATE MATRIX
+    ===================================================== */
+
+    function calculateMatrix(
+        pixels,
+        kernel
+    ) {
+
+        let result = 0;
+
+        for (
+            let y = 0;
+            y < 3;
+            y++
+        ) {
+
+            for (
+                let x = 0;
+                x < 3;
+                x++
+            ) {
+
+                result +=
+                    pixels[y][x] *
+                    kernel[y][x];
+
+            }
+
+        }
+
+        return result;
+
+    }
+
+
+    /* =====================================================
+       APPLY OPERATOR
+    ===================================================== */
+
+    function applyOperator() {
+
+        if (!originalImage) {
+
+            showToast(
+                "Please upload an image first."
+            );
+
+            return;
+
+        }
+
+        const pixels =
+            getPixelMatrix();
+
+        const kernel =
+            operators[
+                selectedOperator
+            ].kernel;
+
+        let result =
+            calculateMatrix(
+                pixels,
+                kernel
+            );
+
+        const canvas =
+            imageCanvas;
+
+        const ctx =
+            canvas.getContext("2d");
+
+        const width =
+            canvas.width;
+
+        const height =
+            canvas.height;
+
+        const source =
+            ctx.getImageData(
+                0,
+                0,
+                width,
+                height
+            );
+
+        const output =
+            ctx.createImageData(
+                width,
+                height
+            );
+
+        const src =
+            source.data;
+
+        const dst =
+            output.data;
+
+
+        /* =========================
+           MEAN / GAUSSIAN / SHARPEN
+        ========================= */
+
+        if (
+            selectedOperator ===
+            "Mean Filter"
+        ) {
+
+            applyConvolution(
+                src,
+                dst,
+                width,
+                height,
+                kernel
+            );
+
+        }
+
+        else if (
+            selectedOperator ===
+            "Gaussian Blur"
+        ) {
+
+            applyConvolution(
+                src,
+                dst,
+                width,
+                height,
+                kernel
+            );
+
+        }
+
+        else if (
+            selectedOperator ===
+            "Sharpening"
+        ) {
+
+            applyConvolution(
+                src,
+                dst,
+                width,
+                height,
+                kernel
+            );
+
+        }
+
+        /* =========================
+           SOBEL
+        ========================= */
+
+        else if (
+            selectedOperator ===
+            "Sobel"
+        ) {
+
+            applySobel(
+                src,
+                dst,
+                width,
+                height
+            );
+
+        }
+
+        /* =========================
+           PREWITT
+        ========================= */
+
+        else if (
+            selectedOperator ===
+            "Prewitt"
+        ) {
+
+            applyPrewitt(
+                src,
+                dst,
+                width,
+                height
+            );
+
+        }
+
+        /* =========================
+           LAPLACIAN
+        ========================= */
+
+        else if (
+            selectedOperator ===
+            "Laplacian"
+        ) {
+
+            applyConvolution(
+                src,
+                dst,
+                width,
+                height,
+                kernel
+            );
+
+        }
+
+        /* =========================
+           CANNY
+        ========================= */
+
+        else if (
+            selectedOperator ===
+            "Canny"
+        ) {
+
+            applyCanny(
+                src,
+                dst,
+                width,
+                height
+            );
+
+        }
+
+        /* =========================
+           THRESHOLD
+        ========================= */
+
+        else if (
+            selectedOperator ===
+            "Thresholding"
+        ) {
+
+            applyThreshold(
+                src,
+                dst,
+                width,
+                height
+            );
+
+        }
+
+
+        processedCanvas =
+            document.createElement(
+                "canvas"
+            );
+
+        processedCanvas.width =
+            width;
+
+        processedCanvas.height =
+            height;
+
+        const processedCtx =
+            processedCanvas.getContext(
+                "2d"
+            );
+
+        processedCtx.putImageData(
+            output,
+            0,
+            0
+        );
+
+        processedImage =
+            processedCanvas.toDataURL(
+                "image/png"
+            );
+
+        document.getElementById(
+            "processedImage"
+        ).src =
+            processedImage;
+
+        document.getElementById(
+            "processedImage"
+        ).style.display =
+            "block";
+
+        document.getElementById(
+            "processedEmpty"
+        ).style.display =
+            "none";
+
+        document.getElementById(
+            "processingStatus"
+        ).textContent =
+            "Completed ✓";
+
+        document.getElementById(
+            "operatorInfo"
+        ).textContent =
+            selectedOperator;
+
+        document.getElementById(
+            "resultNumber"
+        ).textContent =
+            result.toFixed(2);
+
+        document.getElementById(
+            "resultDescription"
+        ).textContent =
+            getResultDescription(
+                result
+            );
+
+        updatePixelMatrix();
+
+        updateKernelPreview();
+
+        showToast(
+            selectedOperator +
+            " applied successfully"
+        );
+
+    }
+
+
+    /* =====================================================
+       CONVOLUTION
+    ===================================================== */
+
+    function applyConvolution(
+        src,
+        dst,
+        width,
+        height,
+        kernel
+    ) {
+
+        for (
+            let y = 0;
+            y < height;
+            y++
+        ) {
+
+            for (
+                let x = 0;
+                x < width;
+                x++
+            ) {
+
+                let value = 0;
+
+                for (
+                    let ky = -1;
+                    ky <= 1;
+                    ky++
+                ) {
+
+                    for (
+                        let kx = -1;
+                        kx <= 1;
+                        kx++
+                    ) {
+
+                        const px =
+                            Math.min(
+                                width - 1,
+                                Math.max(
+                                    0,
+                                    x + kx
+                                )
+                            );
+
+                        const py =
+                            Math.min(
+                                height - 1,
+                                Math.max(
+                                    0,
+                                    y + ky
+                                )
+                            );
+
+                        const index =
+                            (py * width + px) * 4;
+
+                        const gray =
+                            0.299 * src[index] +
+                            0.587 * src[index + 1] +
+                            0.114 * src[index + 2];
+
+                        value +=
+                            gray *
+                            kernel[ky + 1][kx + 1];
+
+                    }
+
+                }
+
+                value =
+                    Math.max(
+                        0,
+                        Math.min(
+                            255,
+                            value
+                        )
+                    );
+
+                const outputIndex =
+                    (y * width + x) * 4;
+
+                dst[outputIndex] =
+                    value;
+
+                dst[outputIndex + 1] =
+                    value;
+
+                dst[outputIndex + 2] =
+                    value;
+
+                dst[outputIndex + 3] =
+                    255;
+
+            }
+
+        }
+
+    }
+
+
+    /* =====================================================
+       SOBEL
+    ===================================================== */
+
+    function applySobel(
+        src,
+        dst,
+        width,
+        height
+    ) {
+
+        const gxKernel = [
+            [-1, 0, 1],
+            [-2, 0, 2],
+            [-1, 0, 1]
+        ];
+
+        const gyKernel = [
+            [-1, -2, -1],
+            [0, 0, 0],
+            [1, 2, 1]
+        ];
+
+        applyGradient(
+            src,
+            dst,
+            width,
+            height,
+            gxKernel,
+            gyKernel
+        );
+
+    }
+
+
+    /* =====================================================
+       PREWITT
+    ===================================================== */
+
+    function applyPrewitt(
+        src,
+        dst,
+        width,
+        height
+    ) {
+
+        const gxKernel = [
+            [-1, 0, 1],
+            [-1, 0, 1],
+            [-1, 0, 1]
+        ];
+
+        const gyKernel = [
+            [-1, -1, -1],
+            [0, 0, 0],
+            [1, 1, 1]
+        ];
+
+        applyGradient(
+            src,
+            dst,
+            width,
+            height,
+            gxKernel,
+            gyKernel
+        );
+
+    }
+
+
+    /* =====================================================
+       GRADIENT
+    ===================================================== */
+
+    function applyGradient(
+        src,
+        dst,
+        width,
+        height,
+        gxKernel,
+        gyKernel
+    ) {
+
+        for (
+            let y = 0;
+            y < height;
+            y++
+        ) {
+
+            for (
+                let x = 0;
+                x < width;
+                x++
+            ) {
+
+                let gx = 0;
+                let gy = 0;
+
+                for (
+                    let ky = -1;
+                    ky <= 1;
+                    ky++
+                ) {
+
+                    for (
+                        let kx = -1;
+                        kx <= 1;
+                        kx++
+                    ) {
+
+                        const px =
+                            Math.min(
+                                width - 1,
+                                Math.max(
+                                    0,
+                                    x + kx
+                                )
+                            );
+
+                        const py =
+                            Math.min(
+                                height - 1,
+                                Math.max(
+                                    0,
+                                    y + ky
+                                )
+                            );
+
+                        const index =
+                            (py * width + px) * 4;
+
+                        const gray =
+                            0.299 * src[index] +
+                            0.587 * src[index + 1] +
+                            0.114 * src[index + 2];
+
+                        gx +=
+                            gray *
+                            gxKernel[ky + 1][kx + 1];
+
+                        gy +=
+                            gray *
+                            gyKernel[ky + 1][kx + 1];
+
+                    }
+
+                }
+
+                const magnitude =
+                    Math.sqrt(
+                        gx * gx +
+                        gy * gy
+                    );
+
+                const value =
+                    Math.max(
+                        0,
+                        Math.min(
+                            255,
+                            magnitude
+                        )
+                    );
+
+                const outputIndex =
+                    (y * width + x) * 4;
+
+                dst[outputIndex] =
+                    value;
+
+                dst[outputIndex + 1] =
+                    value;
+
+                dst[outputIndex + 2] =
+                    value;
+
+                dst[outputIndex + 3] =
+                    255;
+
+            }
+
+        }
+
+    }
+
+
+    /* =====================================================
+       CANNY-LIKE EDGE DETECTION
+    ===================================================== */
+
+    function applyCanny(
+        src,
+        dst,
+        width,
+        height
+    ) {
+
+        const gxKernel = [
+            [-1, 0, 1],
+            [-2, 0, 2],
+            [-1, 0, 1]
+        ];
+
+        const gyKernel = [
+            [-1, -2, -1],
+            [0, 0, 0],
+            [1, 2, 1]
+        ];
+
+        for (
+            let y = 0;
+            y < height;
+            y++
+        ) {
+
+            for (
+                let x = 0;
+                x < width;
+                x++
+            ) {
+
+                let gx = 0;
+                let gy = 0;
+
+                for (
+                    let ky = -1;
+                    ky <= 1;
+                    ky++
+                ) {
+
+                    for (
+                        let kx = -1;
+                        kx <= 1;
+                        kx++
+                    ) {
+
+                        const px =
+                            Math.min(
+                                width - 1,
+                                Math.max(
+                                    0,
+                                    x + kx
+                                )
+                            );
+
+                        const py =
+                            Math.min(
+                                height - 1,
+                                Math.max(
+                                    0,
+                                    y + ky
+                                )
+                            );
+
+                        const index =
+                            (py * width + px) * 4;
+
+                        const gray =
+                            0.299 * src[index] +
+                            0.587 * src[index + 1] +
+                            0.114 * src[index + 2];
+
+                        gx +=
+                            gray *
+                            gxKernel[ky + 1][kx + 1];
+
+                        gy +=
+                            gray *
+                            gyKernel[ky + 1][kx + 1];
+
+                    }
+
+                }
+
+                const magnitude =
+                    Math.sqrt(
+                        gx * gx +
+                        gy * gy
+                    );
+
+                const value =
+                    magnitude > 100
+                        ? 255
+                        : 0;
+
+                const outputIndex =
+                    (y * width + x) * 4;
+
+                dst[outputIndex] =
+                    value;
+
+                dst[outputIndex + 1] =
+                    value;
+
+                dst[outputIndex + 2] =
+                    value;
+
+                dst[outputIndex + 3] =
+                    255;
+
+            }
+
+        }
+
+    }
+
+
+    /* =====================================================
+       THRESHOLD
+    ===================================================== */
+
+    function applyThreshold(
+        src,
+        dst,
+        width,
+        height
+    ) {
+
+        const threshold =
+            127;
+
+        for (
+            let y = 0;
+            y < height;
+            y++
+        ) {
+
+            for (
+                let x = 0;
+                x < width;
+                x++
+            ) {
+
+                const index =
+                    (y * width + x) * 4;
+
+                const gray =
+                    0.299 * src[index] +
+                    0.587 * src[index + 1] +
+                    0.114 * src[index + 2];
+
+                const value =
+                    gray > threshold
+                        ? 255
+                        : 0;
+
+                dst[index] =
+                    value;
+
+                dst[index + 1] =
+                    value;
+
+                dst[index + 2] =
+                    value;
+
+                dst[index + 3] =
+                    255;
+
+            }
+
+        }
+
+    }
+
+
+    /* =====================================================
+       RESULT DESCRIPTION
+    ===================================================== */
+
+    function getResultDescription(
+        result
+    ) {
+
+        if (
+            selectedOperator ===
+            "Thresholding"
+        ) {
+
+            return (
+                "Threshold = 127. " +
+                "Pixels above the threshold become 255, " +
+                "while pixels at or below the threshold become 0."
+            );
+
+        }
+
+        if (
+            selectedOperator ===
+            "Sobel" ||
+            selectedOperator ===
+            "Prewitt"
+        ) {
+
+            return (
+                "The matrix result represents the " +
+                "local gradient response of the selected kernel."
+            );
+
+        }
+
+        if (
+            selectedOperator ===
+            "Canny"
+        ) {
+
+            return (
+                "Edge strength is calculated using gradient magnitude " +
+                "and a threshold is applied to highlight strong edges."
+            );
+
+        }
+
+        return (
+            "The result is calculated by multiplying " +
+            "each pixel by the corresponding kernel value " +
+            "and summing all nine products."
+        );
+
+    }
+
+
+    /* =====================================================
+       DOWNLOAD RESULT
+    ===================================================== */
+
+    function downloadResult() {
+
+        if (!processedImage) {
+
+            showToast(
+                "Please apply an operator first."
+            );
+
+            return;
+
+        }
+
+        const link =
+            document.createElement("a");
+
+        link.download =
+            selectedOperator
+                .toLowerCase()
+                .replaceAll(" ", "_") +
+            "_result.png";
+
+        link.href =
+            processedImage;
+
+        link.click();
+
+        showToast(
+            "Result downloaded"
+        );
+
+    }
+
+
+    /* =====================================================
+       RESET
+    ===================================================== */
+
+    function resetDashboard() {
+
+        originalImage = null;
+        processedImage = null;
+
+        fileInput.value = "";
+
+        document.getElementById(
+            "originalImage"
+        ).style.display = "none";
+
+        document.getElementById(
+            "processedImage"
+        ).style.display = "none";
+
+        document.getElementById(
+            "originalEmpty"
+        ).style.display = "block";
+
+        document.getElementById(
+            "processedEmpty"
+        ).style.display = "block";
+
+        document.getElementById(
+            "fileInfo"
+        ).style.display = "none";
+
+        document.getElementById(
+            "processingStatus"
+        ).textContent = "Waiting";
+
+        document.getElementById(
+            "imageDimensions"
+        ).textContent = "-";
+
+        document.getElementById(
+            "resultNumber"
+        ).textContent = "0.00";
+
+        document.getElementById(
+            "resultDescription"
+        ).textContent =
+            "Upload an image and apply an operator to see the calculation.";
+
+        updatePixelMatrix();
+
+        updateKernelPreview();
+
+        showToast(
+            "Dashboard reset"
+        );
+
+    }
+
+
+    /* =====================================================
+       SCROLL
+    ===================================================== */
+
+    function scrollToSection(
+        id
+    ) {
+
+        const section =
+            document.getElementById(id);
+
+        if (section) {
+
+            section.scrollIntoView({
+                behavior: "smooth"
+            });
+
+        }
+
+    }
+
+
+    /* =====================================================
+       TOAST
+    ===================================================== */
+
+    function showToast(
+        message
+    ) {
+
+        const toast =
+            document.getElementById(
+                "toast"
+            );
+
+        toast.textContent =
+            message;
+
+        toast.classList.add(
+            "show"
+        );
+
+        setTimeout(
+            function() {
+
+                toast.classList.remove(
+                    "show"
+                );
+
+            },
+            2500
+        );
+
+    }
+
+
+    /* =====================================================
+       INITIALIZE
+    ===================================================== */
+
+    updateKernelPreview();
+
+    updatePixelMatrix();
+
+    updateOperatorInformation();
+
+</script>
+
+</body>
+</html>
